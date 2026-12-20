@@ -5,6 +5,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Data.Entity;
@@ -34,11 +35,18 @@ namespace VeloMagaz.Pages
                 CurrentRole == "Менеджер" ||
                 CurrentRole == "Администратор";
 
+            bool isAdministrator =
+                CurrentRole == "Администратор";
+
             SearchPanel.Visibility = canManageCatalog
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
             OrdersButton.Visibility = canManageCatalog
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            AdminProductPanel.Visibility = isAdministrator
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
@@ -54,6 +62,7 @@ namespace VeloMagaz.Pages
             try
             {
                 allProducts = context.Products
+                    .AsNoTracking()
                     .Include("Categories")
                     .Include("Manufacturers")
                     .Include("Suppliers")
@@ -183,6 +192,66 @@ namespace VeloMagaz.Pages
             SelectionChangedEventArgs e)
         {
             ApplyFilters();
+        }
+
+        private void AddProductButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (CurrentRole != "Администратор")
+            {
+                return;
+            }
+
+            ProductEditWindow window = new ProductEditWindow();
+
+            window.Owner = Window.GetWindow(this);
+
+            if (window.ShowDialog() == true)
+            {
+                LoadProducts();
+            }
+        }
+
+        private void ProductCard_MouseLeftButtonDown(
+            object sender,
+            MouseButtonEventArgs e)
+        {
+            if (CurrentRole != "Администратор")
+            {
+                return;
+            }
+
+            if (e.ClickCount != 2)
+            {
+                return;
+            }
+
+            Border card = sender as Border;
+
+            if (card == null)
+            {
+                return;
+            }
+
+            Products product = card.DataContext as Products;
+
+            if (product == null)
+            {
+                return;
+            }
+
+            ProductEditWindow window =
+                new ProductEditWindow(product.ProductID);
+
+            window.Owner = Window.GetWindow(this);
+
+            if (window.ShowDialog() == true)
+            {
+                LoadProducts();
+            }
+
+            e.Handled = true;
         }
 
         private void ProductCard_Loaded(object sender, RoutedEventArgs e)
@@ -329,13 +398,17 @@ namespace VeloMagaz.Pages
             }
         }
 
-        private void OrdersButton_Click(object sender, RoutedEventArgs e)
+        private void OrdersButton_Click(
+            object sender,
+            RoutedEventArgs e)
         {
             NavigationService.Navigate(
                 new OrdersPage(CurrentFullName, CurrentRole));
         }
 
-        private void ExitButton_Click(object sender, RoutedEventArgs e)
+        private void ExitButton_Click(
+            object sender,
+            RoutedEventArgs e)
         {
             context.Dispose();
             NavigationService.Navigate(new LoginPage());

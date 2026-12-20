@@ -107,6 +107,22 @@
                     </ComboBox>
                 </StackPanel>
 
+                <StackPanel x:Name="AdminProductPanel"
+                            Margin="0,0,5,5"
+                            VerticalAlignment="Bottom">
+                    <TextBlock Text="Управление товарами"
+                               Margin="0,0,0,5"
+                               FontWeight="Bold"/>
+
+                    <Button Content="Добавить товар"
+                            Width="160"
+                            Height="32"
+                            Background="#4B0082"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="AddProductButton_Click"/>
+                </StackPanel>
+
             </WrapPanel>
         </Border>
 
@@ -120,6 +136,7 @@
                                 Padding="12"
                                 BorderBrush="#6A5ACD"
                                 BorderThickness="1"
+                                MouseLeftButtonDown="ProductCard_MouseLeftButtonDown"
                                 Loaded="ProductCard_Loaded">
 
                             <Grid>
